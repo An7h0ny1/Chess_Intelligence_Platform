@@ -1,0 +1,9 @@
+[Event "Demo Londres - Error"]
+[Site "Local"]
+[Date "2026.12.06"]
+[Round "1"]
+[White "DemoPlayer"]
+[Black "RivalA"]
+[Result "0-1"]
+
+1. d4 d5 2. Bf4 Nf6 3. g4 Nxg4 4. e3 Nc6 0-1

@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
+import com.chessplatform.cip.analysis.engine.EngineUnavailableException;
 import com.chessplatform.cip.chess.InvalidChessDataException;
 
 import java.net.URI;
@@ -60,7 +61,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		}
 		return problem;
 	}
-	
+
 	@ExceptionHandler(ResourceNotFoundException.class)
 	public ProblemDetail handleNotFound(ResourceNotFoundException ex) {
 		ProblemDetail problem = ProblemDetail.forStatusAndDetail(
@@ -69,6 +70,17 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		);
 		problem.setTitle("Resource Not Found");
 		problem.setType(URI.create("https://cip.local/errors/not-found"));
+		return problem;
+	}
+
+	@ExceptionHandler(EngineUnavailableException.class)
+	public ProblemDetail handleEngineUnavailable(EngineUnavailableException ex) {
+		ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+				HttpStatus.SERVICE_UNAVAILABLE,
+				ex.getMessage()
+		);
+		problem.setTitle("Chess Engine Unavailable");
+		problem.setType(URI.create("https://cip.local/errors/engine-unavailable"));
 		return problem;
 	}
 
