@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: cip-backend
+  mvc:
+    problemdetails:
+      enabled: true
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/cip}
+    username: ${SPRING_DATASOURCE_USERNAME:cip}
+    password: ${SPRING_DATASOURCE_PASSWORD:cip_dev_password}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        type:
+          json_format_mapper: jackson3
+  flyway:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+cip:
+  stockfish:
+    path: ${STOCKFISH_PATH:stockfish}
+    threads: 1
+    hash-mb: 32
+    probe-timeout-ms: 5000
