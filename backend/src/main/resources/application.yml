@@ -31,3 +31,7 @@ cip:
     threads: 1
     hash-mb: 32
     probe-timeout-ms: 5000
+  fsrs:
+    desired-retention: 0.90
+    maximum-interval-days: 365
+    enable-fuzzing: true

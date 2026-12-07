@@ -2,6 +2,8 @@ package com.chessplatform.cip.repertoire;
 
 import com.chessplatform.cip.identity.AppUserEntity;
 import com.chessplatform.cip.identity.AppUserRepository;
+import com.chessplatform.cip.training.TrainingSetupService;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
@@ -25,39 +27,44 @@ public class DemoDataSeeder implements ApplicationRunner {
 	private final RepertoireImportService importService;
 	private final JsonMapper jsonMapper;
 	private final Clock clock;
+	private final TrainingSetupService trainingSetupService;
 
 	public DemoDataSeeder(
 			AppUserRepository userRepository,
 			RepertoireRepository repertoireRepository,
 			RepertoireImportService importService,
 			JsonMapper jsonMapper,
-			Clock clock) {
+			Clock clock,
+			TrainingSetupService trainingSetupService) {
 		this.userRepository = userRepository;
 		this.repertoireRepository = repertoireRepository;
 		this.importService = importService;
 		this.jsonMapper = jsonMapper;
 		this.clock = clock;
+		this.trainingSetupService = trainingSetupService;
 	}
 
 	@Override
 	public void run(ApplicationArguments args) {
-		seedDemoUser();
-		seedDefaultRepertoire();
+		AppUserEntity demoUser = seedDemoUser();
+		RepertoireEntity londres = seedDefaultRepertoire();
+		trainingSetupService.generateExercisesAndEnrollUser(londres, demoUser);
 	}
 
-	private void seedDemoUser() {
-		if (userRepository.findFirstByDemoTrue().isEmpty()) {
-			userRepository.save(new AppUserEntity(
-					UUID.randomUUID(),
-					"demo",
-					true,
-					Instant.now(clock)
-			));
-			log.info("Usuario demo creado.");
-		}
+	private AppUserEntity seedDemoUser() {
+		return userRepository.findFirstByDemoTrue()
+				.orElseGet(() -> {
+					AppUserEntity demoUser = new AppUserEntity(
+							UUID.randomUUID(),
+							"demo",
+							true,
+							Instant.now(clock)
+					);
+					return userRepository.save(demoUser);
+				});
 	}
 
-	private void seedDefaultRepertoire() {
+	private RepertoireEntity seedDefaultRepertoire() {
 		ClassPathResource resource = new ClassPathResource("repertoires/londres-mini.json");
 		RepertoireDefinition definition;
 		try (InputStream is = resource.getInputStream()) {
@@ -66,9 +73,11 @@ public class DemoDataSeeder implements ApplicationRunner {
 			throw new IllegalStateException("No se pudo leer repertoires/londres-mini.json", ex);
 		}
 
-		if (repertoireRepository.findByName(definition.name()).isEmpty()) {
-			RepertoireEntity created = importService.importRepertoire(definition);
-			log.info("Repertorio '{}' sembrado correctamente.", created.getName());
-		}
+		return repertoireRepository.findByName(definition.name())
+				.orElseGet(() -> {
+					RepertoireEntity created = importService.importRepertoire(definition);
+					log.info("Repertorio '{}' sembrado correctamente.", created.getName());
+					return created;
+				});
 	}
 }

@@ -55,6 +55,20 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		);
 		problem.setTitle("Invalid Chess Data");
 		problem.setType(URI.create("https://cip.local/errors/invalid-chess-data"));
+		if (ex.getMessage() != null && ex.getMessage().startsWith("Jugada ilegal")) {
+			problem.setProperty("errorCode", "ILLEGAL_MOVE");
+		}
+		return problem;
+	}
+	
+	@ExceptionHandler(ResourceNotFoundException.class)
+	public ProblemDetail handleNotFound(ResourceNotFoundException ex) {
+		ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+				HttpStatus.NOT_FOUND,
+				ex.getMessage()
+		);
+		problem.setTitle("Resource Not Found");
+		problem.setType(URI.create("https://cip.local/errors/not-found"));
 		return problem;
 	}
 
