@@ -4,7 +4,9 @@ Entrenador de ajedrez que conecta tu repertorio con tus **partidas reales**: det
 
 > **Estado:** Fase 1 de 5 — *Partida real → Desviación Stockfish → Tarjeta FSRS-5 → Práctica*
 
-[Ver demostración de Chess Intelligence Platform](docs/demo/demo.mp4)
+## 🎬 Demostración
+
+https://github.com/user-attachments/assets/07130e3a-91bf-4d9c-92b2-3d04b9bb1fb2
 
 ## El ciclo cerrado
 
