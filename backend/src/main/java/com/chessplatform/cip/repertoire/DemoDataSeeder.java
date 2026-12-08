@@ -47,7 +47,7 @@ public class DemoDataSeeder implements ApplicationRunner {
 	@Override
 	public void run(ApplicationArguments args) {
 		AppUserEntity demoUser = seedDemoUser();
-		RepertoireEntity londres = seedDefaultRepertoire();
+		RepertoireEntity londres = seedDefaultRepertoire(demoUser);
 		trainingSetupService.generateExercisesAndEnrollUser(londres, demoUser);
 	}
 
@@ -64,7 +64,7 @@ public class DemoDataSeeder implements ApplicationRunner {
 				});
 	}
 
-	private RepertoireEntity seedDefaultRepertoire() {
+	private RepertoireEntity seedDefaultRepertoire(AppUserEntity demoUser) {
 		ClassPathResource resource = new ClassPathResource("repertoires/londres-mini.json");
 		RepertoireDefinition definition;
 		try (InputStream is = resource.getInputStream()) {
@@ -75,7 +75,7 @@ public class DemoDataSeeder implements ApplicationRunner {
 
 		return repertoireRepository.findByName(definition.name())
 				.orElseGet(() -> {
-					RepertoireEntity created = importService.importRepertoire(definition);
+					RepertoireEntity created = importService.importRepertoire(definition, demoUser);
 					log.info("Repertorio '{}' sembrado correctamente.", created.getName());
 					return created;
 				});

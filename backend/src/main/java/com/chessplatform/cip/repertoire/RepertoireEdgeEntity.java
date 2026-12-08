@@ -9,7 +9,10 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -37,6 +40,16 @@ public class RepertoireEdgeEntity {
 	@Column(name = "move_role", nullable = false, length = 20)
 	private MoveRole moveRole;
 
+	@Column(nullable = false)
+	private int priority;
+
+	@JdbcTypeCode(SqlTypes.JSON)
+	@Column(nullable = false, columnDefinition = "jsonb")
+	private List<String> nags;
+
+	@Column(name = "is_archived", nullable = false)
+	private boolean archived;
+
 	@Column(columnDefinition = "text")
 	private String explanation;
 
@@ -50,6 +63,9 @@ public class RepertoireEdgeEntity {
 			String moveUci,
 			String moveSan,
 			MoveRole moveRole,
+			int priority,
+			List<String> nags,
+			boolean archived,
 			String explanation) {
 		this.id = id;
 		this.fromNode = fromNode;
@@ -57,6 +73,9 @@ public class RepertoireEdgeEntity {
 		this.moveUci = moveUci;
 		this.moveSan = moveSan;
 		this.moveRole = moveRole;
+		this.priority = priority;
+		this.nags = nags;
+		this.archived = archived;
 		this.explanation = explanation;
 	}
 
@@ -82,6 +101,18 @@ public class RepertoireEdgeEntity {
 
 	public MoveRole getMoveRole() {
 		return moveRole;
+	}
+
+	public int getPriority() {
+		return priority;
+	}
+
+	public List<String> getNags() {
+		return nags;
+	}
+
+	public boolean isArchived() {
+		return archived;
 	}
 
 	public String getExplanation() {

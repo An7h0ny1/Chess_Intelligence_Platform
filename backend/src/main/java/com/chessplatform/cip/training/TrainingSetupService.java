@@ -105,31 +105,45 @@ public class TrainingSetupService {
 	private TrainingExerciseEntity createExerciseForNode(
 			RepertoireNodeEntity node,
 			List<RepertoireEdgeEntity> outgoing) {
-		List<AcceptedMove> accepted = outgoing.stream()
+		List<RepertoireEdgeEntity> validEdges = outgoing.stream()
+				.filter(e -> !e.isArchived() && e.getMoveRole() != MoveRole.TRAP)
 				.sorted(Comparator
 						.comparing((RepertoireEdgeEntity e) -> e.getMoveRole() == MoveRole.MAINLINE ? 0 : 1)
 						.thenComparing(RepertoireEdgeEntity::getMoveSan))
-				.map(edge -> new AcceptedMove(
-						edge.getMoveUci(),
-						edge.getMoveSan(),
-						edge.getMoveRole().name(),
-						edge.getExplanation()
-				))
 				.toList();
 
-		String primarySan = accepted.getFirst().moveSan();
+		String primarySan = validEdges.getFirst().getMoveSan();
 		String explanation = "Jugada principal del repertorio: " + primarySan;
 
-		return exerciseRepository.save(new TrainingExerciseEntity(
+		TrainingExerciseEntity exercise = new TrainingExerciseEntity(
 				UUID.randomUUID(),
 				node,
+				node.getPosition(),
 				node.getCanonicalFen(),
-				accepted,
+				ExerciseSourceType.REPERTOIRE,
+				ExerciseType.FIND_REPERTOIRE_MOVE,
+				1,
 				explanation,
 				false
-		));
-	}
+		);
 
+		for (RepertoireEdgeEntity edge : validEdges) {
+			AcceptanceType type = edge.getMoveRole() == MoveRole.MAINLINE
+					? AcceptanceType.PRIMARY
+					: AcceptanceType.ALTERNATIVE;
+			exercise.addAcceptedMove(new ExerciseAcceptedMoveEntity(
+					UUID.randomUUID(),
+					exercise,
+					edge.getMoveUci(),
+					edge.getMoveSan(),
+					type,
+					edge.getExplanation()
+			));
+		}
+
+		return exerciseRepository.save(exercise);
+	}
+	
 	private List<RepertoireNodeEntity> orderNodesByBfsFromRoot(UUID repertoireId) {
 		String startKey = chessService.canonicalPositionKey(chessService.initialFen());
 		RepertoireNodeEntity root = nodeRepository.findByRepertoireIdAndPositionKey(repertoireId, startKey)
