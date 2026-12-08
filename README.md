@@ -56,13 +56,12 @@ Requisitos: Docker Engine y Docker Compose; puertos `80`, `5432` y `8080` dispon
 
 ```bash
 git clone <URL_DEL_REPOSITORIO>
-cd chess-intelligence-platform
 docker compose up -d --build
 ```
 
 Abre http://localhost/. Para reiniciar con datos limpios: `docker compose down -v`.
 
-> **Seguridad:** esta versión está pensada para ejecución local y no incluye autenticación. No la expongas directamente a internet. Las credenciales definidas en `compose.yaml` son únicamente de desarrollo local y deben sustituirse antes de cualquier despliegue.
+> **Seguridad:** esta versión está pensada para ejecución local y no incluye autenticación. No la expongas directamente a internet. Las credenciales definidas en `docker-compose.yml` son únicamente de desarrollo local y deben sustituirse antes de cualquier despliegue.
 
 ## Licencias y derechos
 

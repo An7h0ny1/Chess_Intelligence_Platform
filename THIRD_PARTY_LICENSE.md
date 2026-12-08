@@ -74,7 +74,7 @@ La licencia MIT de CIP **no cubre Stockfish** ni convierte su licencia GPL-3.0 e
 
 ## 4. Imágenes Docker y componentes del sistema
 
-Los Dockerfiles y `compose.yaml` identifican, entre otros, estos componentes:
+Los Dockerfiles y `docker-compose.yml` identifican, entre otros, estos componentes:
 
 | Componente | Uso en CIP | Licencia del proyecto/componente principal |
 |---|---|---|
