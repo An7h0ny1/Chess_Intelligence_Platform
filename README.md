@@ -2,7 +2,7 @@
 
 Entrenador de ajedrez que conecta tu repertorio con tus **partidas reales**: detecta dónde te saliste de la teoría, mide el costo con **Stockfish 19** y pone esa posición al frente de tu cola de **repetición espaciada (FSRS-5)**.
 
-> **Estado:** Fase 1 de 5 — *Partida real → Desviación Stockfish → Tarjeta FSRS-5 → Práctica*
+> **Estado:** Primera versión funcional — *Partida real → Desviación Stockfish → Tarjeta FSRS-5 → Práctica*
 
 ## 🎬 Demostración
 
@@ -15,22 +15,17 @@ https://github.com/user-attachments/assets/07130e3a-91bf-4d9c-92b2-3d04b9bb1fb2
 3. **Adaptar:** si la pérdida es de 30 centipawns o más (o reincides en una alternativa de libro), la posición sube a tu cola marcada como **Origen: Partida**.
 4. **Entrenar:** respondes en el tablero (validación inmediata con `chess.js`, confirmación autoritativa en servidor con Chesslib) y FSRS-5 programa el siguiente repaso.
 
-## Alcance de esta versión (Fase 1)
+## Funcionalidades disponibles
 
-| Incluye | Todavía no incluye |
+| Funcionalidad | Disponibilidad |
 |---|---|
-| Un repertorio de Blancas (~30 posiciones) | Cursos y lecciones |
-| Importar una partida por vez | Importar varias partidas a la vez |
-| Primera desviación y evaluación con Stockfish | Análisis de errores fuera del repertorio |
-| Tarjetas FSRS-5 y Arena de práctica | Pilares de progreso, registro y login |
-| Usuario demo único | Explicaciones con IA |
-
-## Hoja de ruta
-
-- **Fase 2 — Núcleo ajedrecístico:** robustecer el grafo del repertorio, transposiciones y lectura de variantes y comentarios PGN.
-- **Fase 3 — Currículum y entrenamiento:** incorporar cursos, lecciones y ejercicios conectados con la práctica espaciada.
-- **Fase 4 — Aplicación multiusuario:** cuentas, inscripciones, análisis asíncrono y gestión de instancias de Stockfish.
-- **Fase 5 — Cierre del producto:** IA local opcional, pruebas E2E, documentación y demo final.
+| Repertorio de Blancas (~30 posiciones) | Implementada |
+| Importación de una partida PGN por vez | Implementada |
+| Detección de la primera desviación | Implementada |
+| Evaluación de posiciones con Stockfish 19 | Implementada |
+| Generación de tarjetas FSRS-5 | Implementada |
+| Arena de práctica | Implementada |
+| Usuario demo único | Implementado |
 
 ## Probar la demo
 
@@ -68,7 +63,7 @@ Abre http://localhost/. Para reiniciar con datos limpios: `docker compose down -
 ## Licencias y derechos
 
 - **Código de software propio de CIP:** MIT, con el alcance y las exclusiones descritos en [`LICENSE`](LICENSE).
-- **Contenido original reservado:** [`CONTENT-RIGHTS.md`](CONTENT-RIGHTS.md) explica el tratamiento de los materiales pedagógicos originales que puedan añadirse en fases posteriores. La Fase 1 actual no incluye cursos ni lecciones.
+- **Contenido original reservado:** [`CONTENT-RIGHTS.md`](CONTENT-RIGHTS.md) explica el tratamiento de los materiales pedagógicos originales que puedan incorporarse al proyecto. La versión publicada actualmente no incluye cursos ni lecciones.
 - **Componentes de terceros:** conservan sus licencias propias. Los avisos conocidos se documentan en [`THIRD_PARTY_LICENSE.md`](THIRD_PARTY_LICENSE.md).
 - **Stockfish 19:** se distribuye bajo GPL-3.0 y se incluye como proceso externo en la imagen Docker del backend. El aviso identifica la licencia y la referencia al código fuente de la etiqueta `sf_19`.
 
