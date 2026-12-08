@@ -2,9 +2,9 @@
 
 © 2026 Anthony Danilo Parra. Derechos reservados sobre la expresión original de los materiales que sean de mi autoría.
 
-## Estado en la Fase 1
+## Estado actual del contenido
 
-La versión actual de Chess Intelligence Platform se encuentra en la Fase 1. Esta versión no incluye cursos ni un conjunto de lecciones. Este aviso deja definido el tratamiento que tendrán los materiales pedagógicos originales si se incorporan en fases posteriores; no presupone que esos materiales ya existan ni requiere crear una carpeta para ellos ahora.
+La versión actual de Chess Intelligence Platform no incluye cursos ni un conjunto de lecciones. Este aviso establece el tratamiento de los materiales pedagógicos originales que puedan incorporarse al proyecto; no presupone que esos materiales ya existan ni requiere crear una carpeta para ellos ahora.
 
 ## Alcance
 
