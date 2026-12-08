@@ -52,7 +52,7 @@ Las versiones declaradas y las etiquetas de imágenes Docker están descritas en
 Requisitos: Docker Engine y Docker Compose; puertos `80`, `5432` y `8080` disponibles.
 
 ```bash
-git clone <URL_DEL_REPOSITORIO>
+git clone https://github.com/An7h0ny1/Chess_Intelligence_Platform.git
 docker compose up -d --build
 ```
 
