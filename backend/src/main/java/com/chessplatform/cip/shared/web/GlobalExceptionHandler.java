@@ -15,6 +15,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 
 import com.chessplatform.cip.analysis.engine.EngineUnavailableException;
 import com.chessplatform.cip.chess.InvalidChessDataException;
+import com.chessplatform.cip.chess.PgnParseException;
 
 import java.net.URI;
 
@@ -59,6 +60,18 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		if (ex.getMessage() != null && ex.getMessage().startsWith("Jugada ilegal")) {
 			problem.setProperty("errorCode", "ILLEGAL_MOVE");
 		}
+		return problem;
+	}
+
+	@ExceptionHandler(PgnParseException.class)
+	public ProblemDetail handlePgnParse(PgnParseException ex) {
+		ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+				HttpStatus.UNPROCESSABLE_ENTITY,
+				ex.getMessage()
+		);
+		problem.setTitle("Invalid PGN");
+		problem.setType(URI.create("https://cip.local/errors/invalid-pgn"));
+		problem.setProperty("errorCode", ex.getErrorCode());
 		return problem;
 	}
 
