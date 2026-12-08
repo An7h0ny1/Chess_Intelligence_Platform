@@ -1,7 +1,7 @@
-# Componentes y versiones declaradas — Chess Intelligence Platform (Fase 1)
+# Componentes y versiones declaradas — Chess Intelligence Platform
 
 **Fecha de revisión:** 2026-12-08  
-**Alcance:** manifiestos y Dockerfiles compartidos para la Fase 1.
+**Alcance:** manifiestos y Dockerfiles de la configuración actual del proyecto.
 
 Este documento distingue entre versiones declaradas en los manifiestos y etiquetas Docker. No todas las referencias fijan una versión exacta: los rangos semver de `package.json` permiten actualizaciones dentro del rango y algunas etiquetas Docker (`alpine`, `21-jre`, etc.) pueden apuntar a nuevas revisiones.
 
