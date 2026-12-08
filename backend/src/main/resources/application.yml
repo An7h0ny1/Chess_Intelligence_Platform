@@ -30,7 +30,7 @@ cip:
     path: ${STOCKFISH_PATH:stockfish}
     threads: 1
     hash-mb: 32
-    probe-timeout-ms: 5000
+    probe-timeout-ms: 20000
   fsrs:
     desired-retention: 0.90
     maximum-interval-days: 365

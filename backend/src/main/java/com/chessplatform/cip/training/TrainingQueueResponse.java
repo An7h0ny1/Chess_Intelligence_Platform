@@ -15,6 +15,7 @@ public record TrainingQueueResponse(
 			String repertoireName,
 			String playerSide,
 			String fen,
+			List<String> acceptedMoveUcis,
 			String fsrsState,
 			String originType,
 			int priorityBoost,

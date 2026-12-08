@@ -31,4 +31,9 @@ public class TrainingController {
 			@Valid @RequestBody SubmitAttemptRequest request) {
 		return trainingService.submitAttempt(exerciseId, request);
 	}
+
+    @PostMapping("/queue/pull-upcoming")
+	public TrainingQueueResponse pullUpcoming() {
+		return trainingService.pullUpcomingCards(5);
+	}
 }

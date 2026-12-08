@@ -13,11 +13,13 @@ WORKDIR /app
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl ca-certificates tar gzip \
     && curl -fsSL "https://github.com/official-stockfish/Stockfish/releases/download/sf_19/stockfish-linux-x86-64-universal.tar.gz" -o /tmp/stockfish.tar.gz \
-    && mkdir -p /tmp/sf \
+    && mkdir -p /tmp/sf /usr/share/licenses/stockfish \
     && tar -xzf /tmp/stockfish.tar.gz -C /tmp/sf \
     && mv /tmp/sf/stockfish/stockfish-linux-x86-64-universal /usr/local/bin/stockfish \
     && chmod +x /usr/local/bin/stockfish \
     && printf "uci\nquit\n" | /usr/local/bin/stockfish | grep -q "uciok" \
+    && curl -fsSL "https://raw.githubusercontent.com/official-stockfish/Stockfish/sf_19/Copying.txt" \
+       -o /usr/share/licenses/stockfish/COPYING.txt \
     && rm -rf /tmp/stockfish.tar.gz /tmp/sf /var/lib/apt/lists/*
 
 RUN useradd --create-home --shell /bin/bash appuser

@@ -1,0 +1,19 @@
+MIT License
+
+Scope of this license
+
+For the purposes of the MIT License below, "Software" means the original software code of Chess Intelligence Platform (CIP) and the project-owned technical configuration files required to build and run that software.
+
+This license does not grant rights over:
+- Third-party dependencies, engines, libraries, base images, or other components, which remain under their own licenses.
+- Original pedagogical content, lesson materials, explanatory texts, authored diagrams, illustrations, exercises, or audiovisual resources that are identified as reserved under CONTENT-RIGHTS.md.
+
+The scope notice above forms part of the license notice for this repository. It does not imply that course or lesson materials are already included in the current Phase 1 release.
+
+Copyright (c) 2026 Anthony Danilo Parra
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

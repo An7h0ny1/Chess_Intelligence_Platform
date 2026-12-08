@@ -160,4 +160,7 @@ public class LearningCardEntity {
 		this.priorityBoost = this.priorityBoost + 1;
 		this.originType = CardOriginType.GAME_DIAGNOSTIC;
 	}
+	public void pullDueToNow(Instant now) {
+		this.dueAt = now;
+	}
 }

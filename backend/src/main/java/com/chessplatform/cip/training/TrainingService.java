@@ -54,6 +54,7 @@ public class TrainingService {
 						c.getExercise().getRepertoireNode().getRepertoire().getName(),
 						c.getExercise().getRepertoireNode().getRepertoire().getPlayerSide().name(),
 						c.getExercise().getFen(),
+						c.getExercise().getAcceptedMoves().stream().map(AcceptedMove::moveUci).toList(),
 						c.getFsrsState().name(),
 						c.getOriginType().name(),
 						c.getPriorityBoost(),
@@ -151,5 +152,17 @@ public class TrainingService {
 			throw new IllegalArgumentException("Una jugada aceptada no puede calificarse manualmente como AGAIN.");
 		}
 		return request.requestedRating();
+	}
+
+	@Transactional
+	public TrainingQueueResponse pullUpcomingCards(int limit) {
+		AppUserEntity user = currentUserProvider.getCurrentUser();
+		Instant now = Instant.now(clock);
+		List<LearningCardEntity> upcoming = cardRepository.findUpcomingCards(user.getId(), now);
+		upcoming.stream().limit(limit).forEach(card -> {
+			card.pullDueToNow(now);
+			cardRepository.save(card);
+		});
+		return getDueQueue();
 	}
 }

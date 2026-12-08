@@ -28,4 +28,14 @@ public interface LearningCardRepository extends JpaRepository<LearningCardEntity
 	List<LearningCardEntity> findDueQueue(@Param("userId") UUID userId, @Param("now") Instant now);
 
 	long countByUserId(UUID userId);
+
+	@Query("""
+			SELECT c FROM LearningCardEntity c
+			JOIN FETCH c.exercise e
+			WHERE c.user.id = :userId
+			  AND e.archived = false
+			  AND c.dueAt > :now
+			ORDER BY c.dueAt ASC
+			""")
+	List<LearningCardEntity> findUpcomingCards(@Param("userId") UUID userId, @Param("now") Instant now);
 }
