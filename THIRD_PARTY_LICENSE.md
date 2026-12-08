@@ -2,7 +2,7 @@
 
 Chess Intelligence Platform (CIP) utiliza software y componentes de terceros. Cada componente conserva sus propios derechos de autor y condiciones de licencia. La licencia MIT de CIP no sustituye ni modifica esas licencias.
 
-Este documento registra las dependencias directas y los componentes de infraestructura identificados a partir de los manifiestos y Dockerfiles compartidos para la Fase 1. **No es un inventario exhaustivo de dependencias transitivas ni de todos los paquetes del sistema operativo incluidos en las imágenes Docker.**
+Este documento registra las dependencias directas y los componentes de infraestructura identificados a partir de los manifiestos y Dockerfiles de la configuración actual del proyecto. **No es un inventario exhaustivo de dependencias transitivas ni de todos los paquetes del sistema operativo incluidos en las imágenes Docker.**
 
 ## 1. Backend: dependencias Java
 
