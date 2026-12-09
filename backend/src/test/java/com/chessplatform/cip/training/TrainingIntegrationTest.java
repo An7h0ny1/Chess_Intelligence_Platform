@@ -41,6 +41,22 @@ class TrainingIntegrationTest {
 		Clock fixedClock() {
 			return Clock.fixed(FIXED_NOW, ZoneOffset.UTC);
 		}
+
+		@Bean
+		@Primary
+		com.chessplatform.cip.analysis.engine.EngineService fakeEngineService() {
+			return new com.chessplatform.cip.analysis.engine.EngineService() {
+				@Override
+				public com.chessplatform.cip.analysis.engine.EngineCapabilities probeCapabilities() {
+					return new com.chessplatform.cip.analysis.engine.EngineCapabilities(true, "FakeSF", "fake", null);
+				}
+
+				@Override
+				public com.chessplatform.cip.analysis.engine.EngineEvaluation evaluatePosition(String fen, int movetimeMs) {
+					return new com.chessplatform.cip.analysis.engine.EngineEvaluation("d2d4", 20);
+				}
+			};
+		}
 	}
 
 	@Autowired

@@ -73,71 +73,70 @@ public class GameAnalysisService {
 	}
 
 	@Transactional
-    public GameDtos.GameDetailResponse importAndAnalyze(ImportGameRequest request) {
-        AppUserEntity user = currentUserProvider.getCurrentUser();
-        String normalizedPgn = normalizePgnText(request.pgn());
+	public GameDtos.GameDetailResponse importAndAnalyze(ImportGameRequest request) {
+		AppUserEntity user = currentUserProvider.getCurrentUser();
+		String normalizedPgn = normalizePgnText(request.pgn());
 
-        // FIX: el hash incluye el bando, para que la misma partida importada
-        // como WHITE y como BLACK sean importaciones distintas.
-        String importHash = sha256(request.userSide().name() + ":" + normalizedPgn);
+		// El hash incluye bando y repertorio (o "default" si no se especifica),
+		// para que la misma partida importada contra distintos repertorios
+		// cuente como una importación distinta.
+		String repScope = request.repertoireId() != null ? request.repertoireId().toString() : "default";
+		String importHash = sha256(request.userSide().name() + ":" + repScope + ":" + normalizedPgn);
 
-        Optional<GameEntity> existing = gameRepository.findByUserIdAndImportHash(user.getId(), importHash);
-        if (existing.isPresent()) {
-            GameEntity game = existing.get();
-            GameDtos.DeviationDto deviationDto = deviationRepository.findByGameId(game.getId())
-                    .map(GameDtos.DeviationDto::from)
-                    .orElse(null);
-            return new GameDtos.GameDetailResponse(
-                    game.getId(),
-                    true,
-                    game.getWhitePlayer(),
-                    game.getBlackPlayer(),
-                    game.getResult(),
-                    game.getUserSide().name(),
-                    game.getPgnText(),
-                    game.getCreatedAt(),
-                    deviationDto
-            );
-        }
+		Optional<GameEntity> existing = gameRepository.findByUserIdAndImportHash(user.getId(), importHash);
+		if (existing.isPresent()) {
+			GameEntity game = existing.get();
+			GameDtos.DeviationDto deviationDto = deviationRepository.findByGameId(game.getId())
+					.map(GameDtos.DeviationDto::from)
+					.orElse(null);
+			return new GameDtos.GameDetailResponse(
+					game.getId(),
+					true,
+					game.getWhitePlayer(),
+					game.getBlackPlayer(),
+					game.getResult(),
+					game.getUserSide().name(),
+					game.getPgnText(),
+					game.getCreatedAt(),
+					deviationDto
+			);
+		}
 
-        RepertoireEntity repertoire = repertoireRepository.findFirstByPlayerSideAndArchivedFalse(request.userSide())
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "No existe repertorio configurado para el bando " + request.userSide() + "."
-                ));
+		RepertoireEntity repertoire = resolveRepertoire(request);
 
-        ParsedPgnGame parsedGame = chessService.parseSinglePgn(normalizedPgn);
-        DeviationCandidate candidate = findFirstDeviation(repertoire, request.userSide(), parsedGame);
+		ParsedPgnGame parsedGame = chessService.parseSinglePgn(normalizedPgn);
+		DeviationCandidate candidate = findFirstDeviation(repertoire, request.userSide(), parsedGame);
 
-        GameEntity savedGame = gameRepository.save(new GameEntity(
-                UUID.randomUUID(),
-                user,
-                request.userSide(),
-                truncate(parsedGame.whitePlayer(), 150),
-                truncate(parsedGame.blackPlayer(), 150),
-                truncate(parsedGame.result(), 20),
-                normalizedPgn,
-                importHash,
-                Instant.now(clock)
-        ));
+		GameEntity savedGame = gameRepository.save(new GameEntity(
+				UUID.randomUUID(),
+				user,
+				request.userSide(),
+				truncate(parsedGame.whitePlayer(), 150),
+				truncate(parsedGame.blackPlayer(), 150),
+				truncate(parsedGame.result(), 20),
+				normalizedPgn,
+				importHash,
+				Instant.now(clock)
+		));
 
-        GameDtos.DeviationDto deviationDto = null;
-        if (candidate != null) {
-            GameDeviationEntity deviation = evaluateAndRecordDeviation(user, savedGame, candidate);
-            deviationDto = GameDtos.DeviationDto.from(deviation);
-        }
+		GameDtos.DeviationDto deviationDto = null;
+		if (candidate != null) {
+			GameDeviationEntity deviation = evaluateAndRecordDeviation(user, savedGame, candidate);
+			deviationDto = GameDtos.DeviationDto.from(deviation);
+		}
 
-        return new GameDtos.GameDetailResponse(
-                savedGame.getId(),
-                false,
-                savedGame.getWhitePlayer(),
-                savedGame.getBlackPlayer(),
-                savedGame.getResult(),
-                savedGame.getUserSide().name(),
-                savedGame.getPgnText(),
-                savedGame.getCreatedAt(),
-                deviationDto
-        );
-    }
+		return new GameDtos.GameDetailResponse(
+				savedGame.getId(),
+				false,
+				savedGame.getWhitePlayer(),
+				savedGame.getBlackPlayer(),
+				savedGame.getResult(),
+				savedGame.getUserSide().name(),
+				savedGame.getPgnText(),
+				savedGame.getCreatedAt(),
+				deviationDto
+		);
+	}
 
 	@Transactional(readOnly = true)
 	public List<GameDtos.GameSummaryDto> listGames() {
@@ -230,6 +229,26 @@ public class GameAnalysisService {
 			}
 		}
 		return null;
+	}
+
+	private RepertoireEntity resolveRepertoire(ImportGameRequest request) {
+		if (request.repertoireId() != null) {
+			RepertoireEntity repertoire = repertoireRepository.findById(request.repertoireId())
+					.orElseThrow(() -> new ResourceNotFoundException(
+							"Repertorio no encontrado: " + request.repertoireId()));
+			if (repertoire.getPlayerSide() != request.userSide()) {
+				throw new IllegalArgumentException(
+						"El repertorio " + request.repertoireId()
+								+ " es para el bando " + repertoire.getPlayerSide()
+								+ ", pero la partida se importa para " + request.userSide() + "."
+				);
+			}
+			return repertoire;
+		}
+		return repertoireRepository.findFirstByPlayerSideAndArchivedFalse(request.userSide())
+				.orElseThrow(() -> new IllegalArgumentException(
+						"No existe repertorio configurado para el bando " + request.userSide() + "."
+				));
 	}
 
 	private GameDeviationEntity evaluateAndRecordDeviation(

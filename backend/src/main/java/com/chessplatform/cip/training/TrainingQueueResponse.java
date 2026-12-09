@@ -14,6 +14,7 @@ public record TrainingQueueResponse(
 			UUID repertoireNodeId,
 			String repertoireName,
 			String playerSide,
+			boolean repertoireEditable,
 			String fen,
 			List<String> acceptedMoveUcis,
 			String fsrsState,

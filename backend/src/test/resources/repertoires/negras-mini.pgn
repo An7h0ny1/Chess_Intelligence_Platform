@@ -1,0 +1,9 @@
+[Event "Negras mini - Caro-Kann"]
+[Site "CIP"]
+[White "Oponente"]
+[Black "Repertorio Negras"]
+[Result "*"]
+
+1. e4 c6 2. d4 (2. Nc3 d5 3. Nf3 dxe4 4. Nxe4 Bf5) 2... d5
+  3. Nc3 (3. e5 Bf5 4. Nf3 e6 5. Be2 c5) 3... dxe4
+  4. Nxe4 Bf5 5. Ng3 Bg6 *
