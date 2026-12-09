@@ -16,6 +16,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 import com.chessplatform.cip.analysis.engine.EngineUnavailableException;
 import com.chessplatform.cip.chess.InvalidChessDataException;
 import com.chessplatform.cip.chess.PgnParseException;
+import com.chessplatform.cip.repertoire.RepertoireImportException;
 
 import java.net.URI;
 
@@ -94,6 +95,19 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		);
 		problem.setTitle("Chess Engine Unavailable");
 		problem.setType(URI.create("https://cip.local/errors/engine-unavailable"));
+		return problem;
+	}
+
+	@ExceptionHandler(RepertoireImportException.class)
+	public ProblemDetail handleRepertoireImport(RepertoireImportException ex) {
+		ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+				HttpStatus.UNPROCESSABLE_ENTITY,
+				ex.getMessage()
+		);
+		problem.setTitle("Repertoire Import Error");
+		problem.setType(URI.create("https://cip.local/errors/repertoire-import"));
+		problem.setProperty("errorCode", ex.getErrorCode());
+		problem.setProperty("errors", ex.getErrors());
 		return problem;
 	}
 

@@ -100,8 +100,7 @@ public class GameAnalysisService {
             );
         }
 
-        // Sin cambios respecto al original — usa el método que ya compilaba
-        RepertoireEntity repertoire = repertoireRepository.findFirstByPlayerSide(request.userSide())
+        RepertoireEntity repertoire = repertoireRepository.findFirstByPlayerSideAndArchivedFalse(request.userSide())
                 .orElseThrow(() -> new IllegalArgumentException(
                         "No existe repertorio configurado para el bando " + request.userSide() + "."
                 ));
@@ -219,7 +218,7 @@ public class GameAnalysisService {
 				continue;
 			}
 
-			List<RepertoireEdgeEntity> outgoing = edgeRepository.findAllByFromNodeId(node.getId());
+			List<RepertoireEdgeEntity> outgoing = edgeRepository.findAllByFromNodeIdAndArchivedFalse(node.getId());
 			if (outgoing.isEmpty()) {
 				return null;
 			}

@@ -65,7 +65,7 @@ public class TrainingSetupService {
 			if (!node.isUserTurn()) {
 				continue;
 			}
-			List<RepertoireEdgeEntity> outgoing = edgeRepository.findAllByFromNodeId(node.getId());
+			List<RepertoireEdgeEntity> outgoing = edgeRepository.findAllByFromNodeIdAndArchivedFalse(node.getId());
 			if (outgoing.isEmpty()) {
 				continue;
 			}
@@ -143,7 +143,7 @@ public class TrainingSetupService {
 
 		return exerciseRepository.save(exercise);
 	}
-	
+
 	private List<RepertoireNodeEntity> orderNodesByBfsFromRoot(UUID repertoireId) {
 		String startKey = chessService.canonicalPositionKey(chessService.initialFen());
 		RepertoireNodeEntity root = nodeRepository.findByRepertoireIdAndPositionKey(repertoireId, startKey)
@@ -156,7 +156,7 @@ public class TrainingSetupService {
 
 		Map<UUID, List<RepertoireEdgeEntity>> edgesByFrom = new HashMap<>();
 		for (RepertoireNodeEntity node : allNodes) {
-			List<RepertoireEdgeEntity> outgoing = edgeRepository.findAllByFromNodeId(node.getId()).stream()
+			List<RepertoireEdgeEntity> outgoing = edgeRepository.findAllByFromNodeIdAndArchivedFalse(node.getId()).stream()
 					.sorted(Comparator
 							.comparing((RepertoireEdgeEntity e) -> e.getMoveRole() == MoveRole.MAINLINE ? 0 : 1)
 							.thenComparing(RepertoireEdgeEntity::getMoveSan))

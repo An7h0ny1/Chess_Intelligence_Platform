@@ -3,16 +3,23 @@ package com.chessplatform.cip.repertoire;
 import com.chessplatform.cip.chess.AppliedMoveResult;
 import com.chessplatform.cip.chess.ChessService;
 import com.chessplatform.cip.chess.InvalidChessDataException;
+import com.chessplatform.cip.chess.PgnMoveNode;
+import com.chessplatform.cip.chess.PgnParseException;
+import com.chessplatform.cip.chess.PgnTree;
+import com.chessplatform.cip.chess.PgnTreeReader;
 import com.chessplatform.cip.identity.AppUserEntity;
 import com.chessplatform.cip.identity.CurrentUserProvider;
+import com.chessplatform.cip.shared.web.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -24,8 +31,11 @@ public class RepertoireImportService {
 	private final PositionRepository positionRepository;
 	private final RepertoireNodeRepository nodeRepository;
 	private final RepertoireEdgeRepository edgeRepository;
+	private final RepertoireImportRepository importRepository;
+	private final RepertoireImportAuditService auditService;
 	private final CurrentUserProvider currentUserProvider;
 	private final ChessService chessService;
+	private final PgnTreeReader pgnTreeReader;
 	private final Clock clock;
 
 	public RepertoireImportService(
@@ -33,16 +43,156 @@ public class RepertoireImportService {
 			PositionRepository positionRepository,
 			RepertoireNodeRepository nodeRepository,
 			RepertoireEdgeRepository edgeRepository,
+			RepertoireImportRepository importRepository,
+			RepertoireImportAuditService auditService,
 			CurrentUserProvider currentUserProvider,
 			ChessService chessService,
+			PgnTreeReader pgnTreeReader,
 			Clock clock) {
 		this.repertoireRepository = repertoireRepository;
 		this.positionRepository = positionRepository;
 		this.nodeRepository = nodeRepository;
 		this.edgeRepository = edgeRepository;
+		this.importRepository = importRepository;
+		this.auditService = auditService;
 		this.currentUserProvider = currentUserProvider;
 		this.chessService = chessService;
+		this.pgnTreeReader = pgnTreeReader;
 		this.clock = clock;
+	}
+
+	@Transactional
+	public RepertoireDtos.ImportReportResponse importPgnIntoRepertoire(
+			UUID repertoireId,
+			String pgnText,
+			ImportMode mode,
+			boolean overwriteText,
+			String filename) {
+
+		ImportMode effectiveMode = mode != null ? mode : ImportMode.MERGE;
+		AppUserEntity currentUser = currentUserProvider.getCurrentUser();
+
+		RepertoireEntity repertoire = repertoireRepository.findById(repertoireId)
+				.orElseThrow(() -> new ResourceNotFoundException("Repertorio no encontrado: " + repertoireId));
+
+		if (!isEditableBy(repertoire, currentUser)) {
+			throw new RepertoireImportException(
+					"REPERTOIRE_NOT_EDITABLE",
+					"Este repertorio oficial o de otro usuario no es editable.",
+					List.of("Repertorio '" + repertoire.getName() + "' de solo lectura.")
+			);
+		}
+
+		PgnTree tree;
+		try {
+			tree = pgnTreeReader.read(pgnText);
+		} catch (PgnParseException ex) {
+			auditService.recordFailure(repertoireId, filename, effectiveMode, List.of(ex.getMessage()));
+			throw new RepertoireImportException(ex.getErrorCode(), ex.getMessage(), List.of(ex.getMessage()));
+		}
+
+		Instant now = Instant.now(clock);
+		Map<String, RepertoireNodeEntity> nodesByKey = new HashMap<>();
+		for (RepertoireNodeEntity existing : nodeRepository.findAllByRepertoireId(repertoireId)) {
+			nodesByKey.put(existing.getPositionKey(), existing);
+		}
+
+		String startFen = chessService.initialFen();
+		String startKey = chessService.canonicalPositionKey(startFen);
+
+		ImportCounter counter = new ImportCounter();
+		RepertoireNodeEntity rootNode = getOrCreateNode(
+				repertoire, startKey, startFen, true, nodesByKey, now, counter
+		);
+
+		Set<UUID> touchedEdgeIds = new HashSet<>();
+		Set<UUID> initialAncestors = new HashSet<>();
+		initialAncestors.add(rootNode.getId());
+
+		try {
+			traverseBranches(
+					repertoire,
+					rootNode,
+					startFen,
+					tree.rootMoves(),
+					initialAncestors,
+					nodesByKey,
+					touchedEdgeIds,
+					overwriteText,
+					now,
+					counter
+			);
+		} catch (RepertoireImportException ex) {
+			auditService.recordFailure(repertoireId, filename, effectiveMode, ex.getErrors());
+			throw ex;
+		}
+
+		int edgesArchived = 0;
+		if (effectiveMode == ImportMode.REPLACE) {
+			for (RepertoireEdgeEntity edge : edgeRepository.findAllByFromNodeRepertoireId(repertoireId)) {
+				if (!edge.isArchived() && !touchedEdgeIds.contains(edge.getId())) {
+					edge.setArchived(true);
+					edgeRepository.save(edge);
+					edgesArchived++;
+				}
+			}
+		}
+
+		repertoire.incrementContentVersion();
+		repertoireRepository.save(repertoire);
+
+		RepertoireImportEntity audit = importRepository.save(new RepertoireImportEntity(
+				UUID.randomUUID(),
+				repertoire,
+				filename,
+				effectiveMode,
+				ImportStatus.SUCCESS,
+				counter.nodesCreated,
+				counter.edgesCreated,
+				List.copyOf(counter.warnings),
+				List.of(),
+				now
+		));
+
+		return new RepertoireDtos.ImportReportResponse(
+				audit.getId(),
+				repertoire.getId(),
+				effectiveMode,
+				ImportStatus.SUCCESS,
+				repertoire.getContentVersion(),
+				counter.nodesCreated,
+				counter.edgesCreated,
+				edgesArchived,
+				List.copyOf(counter.warnings)
+		);
+	}
+
+	@Transactional
+	public RepertoireEntity createAndImportPgn(
+			String name,
+			PlayerSide playerSide,
+			String description,
+			AppUserEntity ownerUser,
+			String pgnText,
+			String filename) {
+
+		Instant now = Instant.now(clock);
+		RepertoireEntity repertoire = repertoireRepository.saveAndFlush(
+				new RepertoireEntity(
+						UUID.randomUUID(),
+						name,
+						description,
+						playerSide,
+						ownerUser,
+						null,
+						0,
+						false,
+						now
+				)
+		);
+
+		importPgnIntoRepertoire(repertoire.getId(), pgnText, ImportMode.MERGE, true, filename);
+		return repertoire;
 	}
 
 	@Transactional
@@ -76,7 +226,10 @@ public class RepertoireImportService {
 
 		String startFen = chessService.initialFen();
 		String startKey = chessService.canonicalPositionKey(startFen);
-		RepertoireNodeEntity rootNode = getOrCreateNode(repertoire, startKey, startFen, true, nodesByKey, now);
+		ImportCounter ignoredCounter = new ImportCounter();
+		RepertoireNodeEntity rootNode = getOrCreateNode(
+				repertoire, startKey, startFen, true, nodesByKey, now, ignoredCounter
+		);
 
 		for (String rawLine : definition.lines()) {
 			if (rawLine == null || rawLine.isBlank()) {
@@ -107,7 +260,8 @@ public class RepertoireImportService {
 						applied.fenAfter(),
 						false,
 						nodesByKey,
-						now
+						now,
+						ignoredCounter
 				);
 
 				Set<String> outgoing = outgoingMovesByNodeId.computeIfAbsent(
@@ -116,7 +270,6 @@ public class RepertoireImportService {
 				);
 				if (!outgoing.contains(applied.moveUci())) {
 					MoveRole role = outgoing.isEmpty() ? MoveRole.MAINLINE : MoveRole.ALTERNATIVE;
-					int priority = outgoing.size();
 					edgeRepository.save(
 							new RepertoireEdgeEntity(
 									UUID.randomUUID(),
@@ -125,7 +278,7 @@ public class RepertoireImportService {
 									applied.moveUci(),
 									applied.moveSan(),
 									role,
-									priority,
+									outgoing.size(),
 									List.of(),
 									false,
 									null
@@ -142,13 +295,142 @@ public class RepertoireImportService {
 		return repertoire;
 	}
 
+	private void traverseBranches(
+			RepertoireEntity repertoire,
+			RepertoireNodeEntity parentNode,
+			String parentFen,
+			List<PgnMoveNode> branches,
+			Set<UUID> branchAncestors,
+			Map<String, RepertoireNodeEntity> nodesByKey,
+			Set<UUID> touchedEdgeIds,
+			boolean overwriteText,
+			Instant now,
+			ImportCounter counter) {
+
+		for (int idx = 0; idx < branches.size(); idx++) {
+			PgnMoveNode pgnNode = branches.get(idx);
+
+			AppliedMoveResult applied;
+			try {
+				applied = chessService.applySanMove(parentFen, pgnNode.san());
+			} catch (InvalidChessDataException ex) {
+				int moveNum = (pgnNode.plyNumber() + 1) / 2;
+				String errMsg = String.format(
+						"%s, jugada %d (%s): ilegal en la posición %s",
+						pgnNode.variationPath(),
+						moveNum,
+						pgnNode.san(),
+						parentFen
+				);
+				throw new RepertoireImportException(
+						"ILLEGAL_MOVE_IN_IMPORT",
+						errMsg,
+						List.of(errMsg)
+				);
+			}
+
+			RepertoireNodeEntity targetNode = getOrCreateNode(
+					repertoire,
+					applied.positionKeyAfter(),
+					applied.fenAfter(),
+					false,
+					nodesByKey,
+					now,
+					counter
+			);
+
+			// Detección de ciclos (regla 5.5 C): la jugada vuelve a un ancestro en esta misma rama
+			if (branchAncestors.contains(targetNode.getId())) {
+				int moveNum = (pgnNode.plyNumber() + 1) / 2;
+				counter.warnings.add(String.format(
+						"REPETITION_CYCLE: %s, jugada %d (%s) repite una posición previa; arista omitida.",
+						pgnNode.variationPath(),
+						moveNum,
+						applied.moveSan()
+				));
+				continue;
+			}
+
+			if (pgnNode.commentAfter() != null) {
+				if (targetNode.getExplanation() == null || overwriteText) {
+					targetNode.setExplanation(pgnNode.commentAfter());
+					nodeRepository.save(targetNode);
+				}
+			}
+
+			MoveRole role = resolveMoveRole(pgnNode.commentBefore(), idx);
+			RepertoireEdgeEntity edge = edgeRepository.findByFromNodeIdAndMoveUci(parentNode.getId(), applied.moveUci())
+					.orElse(null);
+
+			if (edge == null) {
+				edge = edgeRepository.save(new RepertoireEdgeEntity(
+						UUID.randomUUID(),
+						parentNode,
+						targetNode,
+						applied.moveUci(),
+						applied.moveSan(),
+						role,
+						idx,
+						pgnNode.nags(),
+						false,
+						pgnNode.commentBefore()
+				));
+				counter.edgesCreated++;
+			} else {
+				String newExplanation = edge.getExplanation();
+				if (pgnNode.commentBefore() != null && (newExplanation == null || overwriteText)) {
+					newExplanation = pgnNode.commentBefore();
+				}
+				List<String> newNags = pgnNode.nags().isEmpty() ? edge.getNags() : pgnNode.nags();
+				if (edge.isArchived() || overwriteText) {
+					edge.updateMetadata(role, idx, newNags, newExplanation);
+				} else {
+					edge.updateMetadata(edge.getMoveRole(), edge.getPriority(), newNags, newExplanation);
+				}
+				edge = edgeRepository.save(edge);
+			}
+			touchedEdgeIds.add(edge.getId());
+
+			if (!pgnNode.children().isEmpty()) {
+				Set<UUID> nextAncestors = new HashSet<>(branchAncestors);
+				nextAncestors.add(targetNode.getId());
+
+				traverseBranches(
+						repertoire,
+						targetNode,
+						applied.fenAfter(),
+						pgnNode.children(),
+						nextAncestors,
+						nodesByKey,
+						touchedEdgeIds,
+						overwriteText,
+						now,
+						counter
+				);
+			}
+		}
+	}
+
+	private MoveRole resolveMoveRole(String commentBefore, int indexInParent) {
+		if (commentBefore != null && commentBefore.toUpperCase(Locale.ROOT).startsWith("TRAMPA:")) {
+			return MoveRole.TRAP;
+		}
+		return indexInParent == 0 ? MoveRole.MAINLINE : MoveRole.ALTERNATIVE;
+	}
+
+	private boolean isEditableBy(RepertoireEntity repertoire, AppUserEntity user) {
+		return repertoire.getOwnerUser() != null && repertoire.getOwnerUser().getId().equals(user.getId());
+	}
+
 	private RepertoireNodeEntity getOrCreateNode(
 			RepertoireEntity repertoire,
 			String positionKey,
 			String canonicalFen,
 			boolean isRoot,
 			Map<String, RepertoireNodeEntity> cache,
-			Instant now) {
+			Instant now,
+			ImportCounter counter) {
+
 		RepertoireNodeEntity existing = cache.get(positionKey);
 		if (existing != null) {
 			return existing;
@@ -160,6 +442,7 @@ public class RepertoireImportService {
 
 		boolean isUserTurn = chessService.sideToMove(canonicalFen).name()
 				.equals(repertoire.getPlayerSide().name());
+
 		RepertoireNodeEntity created = nodeRepository.save(
 				new RepertoireNodeEntity(
 						UUID.randomUUID(),
@@ -175,6 +458,13 @@ public class RepertoireImportService {
 				)
 		);
 		cache.put(positionKey, created);
+		counter.nodesCreated++;
 		return created;
+	}
+
+	private static final class ImportCounter {
+		int nodesCreated = 0;
+		int edgesCreated = 0;
+		final List<String> warnings = new ArrayList<>();
 	}
 }

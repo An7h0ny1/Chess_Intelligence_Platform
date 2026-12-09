@@ -3,16 +3,14 @@ package com.chessplatform.cip.repertoire;
 import com.chessplatform.cip.identity.AppUserEntity;
 import com.chessplatform.cip.identity.AppUserRepository;
 import com.chessplatform.cip.training.TrainingSetupService;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
-import tools.jackson.databind.json.JsonMapper;
 
-import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.UUID;
@@ -21,27 +19,25 @@ import java.util.UUID;
 public class DemoDataSeeder implements ApplicationRunner {
 
 	private static final Logger log = LoggerFactory.getLogger(DemoDataSeeder.class);
+	private static final String DEMO_REPERTOIRE_NAME = "Londres mini";
 
 	private final AppUserRepository userRepository;
 	private final RepertoireRepository repertoireRepository;
 	private final RepertoireImportService importService;
-	private final JsonMapper jsonMapper;
-	private final Clock clock;
 	private final TrainingSetupService trainingSetupService;
+	private final Clock clock;
 
 	public DemoDataSeeder(
 			AppUserRepository userRepository,
 			RepertoireRepository repertoireRepository,
 			RepertoireImportService importService,
-			JsonMapper jsonMapper,
-			Clock clock,
-			TrainingSetupService trainingSetupService) {
+			TrainingSetupService trainingSetupService,
+			Clock clock) {
 		this.userRepository = userRepository;
 		this.repertoireRepository = repertoireRepository;
 		this.importService = importService;
-		this.jsonMapper = jsonMapper;
-		this.clock = clock;
 		this.trainingSetupService = trainingSetupService;
+		this.clock = clock;
 	}
 
 	@Override
@@ -54,30 +50,36 @@ public class DemoDataSeeder implements ApplicationRunner {
 	private AppUserEntity seedDemoUser() {
 		return userRepository.findFirstByDemoTrue()
 				.orElseGet(() -> {
-					AppUserEntity demoUser = new AppUserEntity(
+					AppUserEntity created = userRepository.save(new AppUserEntity(
 							UUID.randomUUID(),
 							"demo",
 							true,
 							Instant.now(clock)
-					);
-					return userRepository.save(demoUser);
+					));
+					log.info("Usuario demo creado.");
+					return created;
 				});
 	}
 
 	private RepertoireEntity seedDefaultRepertoire(AppUserEntity demoUser) {
-		ClassPathResource resource = new ClassPathResource("repertoires/londres-mini.json");
-		RepertoireDefinition definition;
-		try (InputStream is = resource.getInputStream()) {
-			definition = jsonMapper.readValue(is, RepertoireDefinition.class);
-		} catch (Exception ex) {
-			throw new IllegalStateException("No se pudo leer repertoires/londres-mini.json", ex);
-		}
-
-		return repertoireRepository.findByName(definition.name())
+		return repertoireRepository.findByName(DEMO_REPERTOIRE_NAME)
 				.orElseGet(() -> {
-					RepertoireEntity created = importService.importRepertoire(definition, demoUser);
-					log.info("Repertorio '{}' sembrado correctamente.", created.getName());
-					return created;
+					try {
+						String pgn = new ClassPathResource("repertoires/londres-mini.pgn")
+								.getContentAsString(StandardCharsets.UTF_8);
+						RepertoireEntity created = importService.createAndImportPgn(
+								DEMO_REPERTOIRE_NAME,
+								PlayerSide.WHITE,
+								"Repertorio base del Sistema Londres sembrado desde PGN.",
+								demoUser,
+								pgn,
+								"londres-mini.pgn"
+						);
+						log.info("Repertorio '{}' sembrado desde PGN correctamente.", created.getName());
+						return created;
+					} catch (Exception ex) {
+						throw new IllegalStateException("No se pudo sembrar repertoires/londres-mini.pgn", ex);
+					}
 				});
 	}
 }

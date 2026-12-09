@@ -1,4 +1,4 @@
--- 1. Tabla maestra de posiciones compartidas
+-- Tabla maestra de posiciones compartidas
 CREATE TABLE position (
     id UUID PRIMARY KEY,
     position_key VARCHAR(120) NOT NULL UNIQUE,
@@ -15,7 +15,7 @@ SELECT DISTINCT ON (rn.position_key)
 FROM repertoire_node rn
 ORDER BY rn.position_key, rn.id;
 
--- 2. Evolución de repertoire (dueño / curso / versión / archivado)
+-- Evolución de repertoire (dueño / curso / versión / archivado)
 ALTER TABLE repertoire
     ADD COLUMN description TEXT,
     ADD COLUMN owner_user_id UUID REFERENCES app_user(id),
@@ -33,7 +33,7 @@ ALTER TABLE repertoire
     ADD CONSTRAINT chk_repertoire_owner_or_course
     CHECK (owner_user_id IS NOT NULL OR course_id IS NOT NULL);
 
--- 3. Evolución de repertoire_node enlazando position_id e is_root
+-- Evolución de repertoire_node enlazando position_id e is_root
 ALTER TABLE repertoire_node
     ADD COLUMN position_id UUID REFERENCES position(id),
     ADD COLUMN title VARCHAR(200),
@@ -60,7 +60,7 @@ CREATE UNIQUE INDEX uq_repertoire_one_root
     ON repertoire_node (repertoire_id)
     WHERE is_root = TRUE;
 
--- 4. Evolución de repertoire_edge (admite TRAP, priority, nags JSONB, is_archived)
+-- Evolución de repertoire_edge (admite TRAP, priority, nags JSONB, is_archived)
 DO $$
 DECLARE
     c_name TEXT;
@@ -85,7 +85,7 @@ ALTER TABLE repertoire_edge
     ADD COLUMN nags JSONB NOT NULL DEFAULT '[]'::jsonb,
     ADD COLUMN is_archived BOOLEAN NOT NULL DEFAULT FALSE;
 
--- 5. Tabla normalizada exercise_accepted_move + evolución de training_exercise
+-- Tabla normalizada exercise_accepted_move + evolución de training_exercise
 CREATE TABLE exercise_accepted_move (
     id UUID PRIMARY KEY,
     exercise_id UUID NOT NULL REFERENCES training_exercise(id),
@@ -131,7 +131,7 @@ ALTER TABLE training_exercise
 ALTER TABLE training_exercise
     DROP COLUMN accepted_moves;
 
--- 6. Tabla de auditoría de importaciones PGN
+-- Tabla de auditoría de importaciones PGN
 CREATE TABLE repertoire_import (
     id UUID PRIMARY KEY,
     repertoire_id UUID NOT NULL REFERENCES repertoire(id),
@@ -145,7 +145,7 @@ CREATE TABLE repertoire_import (
     created_at TIMESTAMPTZ NOT NULL
 );
 
--- 7. Verificación de integridad de backfill
+-- Verificación de integridad de backfill
 DO $$
 DECLARE
     null_nodes INTEGER;

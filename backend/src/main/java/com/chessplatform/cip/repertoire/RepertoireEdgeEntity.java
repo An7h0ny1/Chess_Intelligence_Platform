@@ -118,4 +118,16 @@ public class RepertoireEdgeEntity {
 	public String getExplanation() {
 		return explanation;
 	}
+
+	public void updateMetadata(MoveRole moveRole, int priority, List<String> nags, String explanation) {
+		this.moveRole = moveRole;
+		this.priority = priority;
+		this.nags = nags;
+		this.explanation = explanation;
+		this.archived = false;
+	}
+
+	public void setArchived(boolean archived) {
+		this.archived = archived;
+	}
 }

@@ -77,7 +77,7 @@ class RepertoireSeederIntegrationTest {
 		RepertoireNodeEntity afterD4D5 = nodeRepository
 				.findByRepertoireIdAndPositionKey(londres.getId(), afterD4D5Key)
 				.orElseThrow();
-		List<RepertoireEdgeEntity> edges = edgeRepository.findAllByFromNodeId(afterD4D5.getId());
+		List<RepertoireEdgeEntity> edges = edgeRepository.findAllByFromNodeIdAndArchivedFalse(afterD4D5.getId());
 		assertEquals(2, edges.size());
 		assertTrue(edges.stream().anyMatch(e -> e.getMoveSan().equals("Bf4") && e.getMoveRole() == MoveRole.MAINLINE));
 		assertTrue(edges.stream().anyMatch(e -> e.getMoveSan().equals("Nf3") && e.getMoveRole() == MoveRole.ALTERNATIVE));
