@@ -21,10 +21,7 @@ class StockfishFeedbackSmokeTest {
 		if (envPath != null && !envPath.isBlank() && Files.isRegularFile(Path.of(envPath))) {
 			return envPath;
 		}
-		Path winLocal = Path.of("C:\\Users\\ANTHONY\\Desktop\\chess\\stockfish\\stockfish-windows-x86-64-universal.exe");
-		if (Files.isRegularFile(winLocal)) {
-			return winLocal.toString();
-		}
+		
 		Path linuxLocal = Path.of("/usr/local/bin/stockfish");
 		if (Files.isRegularFile(linuxLocal)) {
 			return linuxLocal.toString();
