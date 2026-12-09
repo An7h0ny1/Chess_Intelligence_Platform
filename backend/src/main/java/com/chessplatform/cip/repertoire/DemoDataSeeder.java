@@ -73,7 +73,8 @@ public class DemoDataSeeder implements ApplicationRunner {
 								"Repertorio base del Sistema Londres sembrado desde PGN.",
 								demoUser,
 								pgn,
-								"londres-mini.pgn"
+								"londres-mini.pgn",
+								false
 						);
 						log.info("Repertorio '{}' sembrado desde PGN correctamente.", created.getName());
 						return created;

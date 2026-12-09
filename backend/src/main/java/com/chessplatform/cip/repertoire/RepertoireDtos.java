@@ -107,4 +107,20 @@ public final class RepertoireDtos {
 			List<TranspositionDto> transpositions
 	) {
 	}
+
+	public record CreateEdgeRequest(
+			@NotNull UUID fromNodeId,
+			UUID toNodeId,
+			@NotBlank String moveUci,
+			MoveRole moveRole,
+			String explanation
+	) {
+	}
+
+	public record UpdateEdgeRequest(
+			MoveRole moveRole,
+			Integer priority,
+			String explanation
+	) {
+	}
 }

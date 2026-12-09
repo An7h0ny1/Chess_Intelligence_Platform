@@ -138,4 +138,8 @@ public class TrainingExerciseEntity {
 	public void setArchived(boolean archived) {
 		this.archived = archived;
 	}
+	
+	public void setExplanation(String explanation) {
+		this.explanation = explanation;
+	}
 }

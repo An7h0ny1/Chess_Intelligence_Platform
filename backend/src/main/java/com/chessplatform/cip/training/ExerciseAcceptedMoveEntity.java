@@ -81,4 +81,11 @@ public class ExerciseAcceptedMoveEntity {
 	public AcceptedMove toDto() {
 		return new AcceptedMove(moveUci, moveSan, acceptanceType.name(), explanation);
 	}
+	public void setAcceptanceType(AcceptanceType acceptanceType) {
+		this.acceptanceType = acceptanceType;
+	}
+
+	public void setExplanation(String explanation) {
+		this.explanation = explanation;
+	}
 }

@@ -10,6 +10,8 @@ import com.chessplatform.cip.chess.PgnTreeReader;
 import com.chessplatform.cip.identity.AppUserEntity;
 import com.chessplatform.cip.identity.CurrentUserProvider;
 import com.chessplatform.cip.shared.web.ResourceNotFoundException;
+import com.chessplatform.cip.training.ExerciseSynchronizer;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,6 +39,7 @@ public class RepertoireImportService {
 	private final ChessService chessService;
 	private final PgnTreeReader pgnTreeReader;
 	private final Clock clock;
+	private final ExerciseSynchronizer exerciseSynchronizer;
 
 	public RepertoireImportService(
 			RepertoireRepository repertoireRepository,
@@ -48,7 +51,8 @@ public class RepertoireImportService {
 			CurrentUserProvider currentUserProvider,
 			ChessService chessService,
 			PgnTreeReader pgnTreeReader,
-			Clock clock) {
+			Clock clock,
+			ExerciseSynchronizer exerciseSynchronizer) {
 		this.repertoireRepository = repertoireRepository;
 		this.positionRepository = positionRepository;
 		this.nodeRepository = nodeRepository;
@@ -59,15 +63,22 @@ public class RepertoireImportService {
 		this.chessService = chessService;
 		this.pgnTreeReader = pgnTreeReader;
 		this.clock = clock;
+		this.exerciseSynchronizer = exerciseSynchronizer;
 	}
 
 	@Transactional
 	public RepertoireDtos.ImportReportResponse importPgnIntoRepertoire(
+			UUID repertoireId, String pgnText, ImportMode mode, boolean overwriteText, String filename) {
+		return importPgnIntoRepertoireInternal(repertoireId, pgnText, mode, overwriteText, filename, true);
+	}
+
+	private RepertoireDtos.ImportReportResponse importPgnIntoRepertoireInternal(
 			UUID repertoireId,
 			String pgnText,
 			ImportMode mode,
 			boolean overwriteText,
-			String filename) {
+			String filename,
+			boolean syncExercises) {
 
 		ImportMode effectiveMode = mode != null ? mode : ImportMode.MERGE;
 		AppUserEntity currentUser = currentUserProvider.getCurrentUser();
@@ -154,6 +165,10 @@ public class RepertoireImportService {
 				now
 		));
 
+		if (syncExercises) {
+			exerciseSynchronizer.synchronizeRepertoire(repertoire, currentUser);
+		}
+
 		return new RepertoireDtos.ImportReportResponse(
 				audit.getId(),
 				repertoire.getId(),
@@ -169,29 +184,24 @@ public class RepertoireImportService {
 
 	@Transactional
 	public RepertoireEntity createAndImportPgn(
-			String name,
-			PlayerSide playerSide,
-			String description,
-			AppUserEntity ownerUser,
-			String pgnText,
-			String filename) {
+			String name, PlayerSide playerSide, String description, AppUserEntity ownerUser,
+			String pgnText, String filename) {
+		return createAndImportPgn(name, playerSide, description, ownerUser, pgnText, filename, true);
+	}
+
+	@Transactional
+	public RepertoireEntity createAndImportPgn(
+			String name, PlayerSide playerSide, String description, AppUserEntity ownerUser,
+			String pgnText, String filename, boolean enrollImmediately) {
 
 		Instant now = Instant.now(clock);
 		RepertoireEntity repertoire = repertoireRepository.saveAndFlush(
 				new RepertoireEntity(
-						UUID.randomUUID(),
-						name,
-						description,
-						playerSide,
-						ownerUser,
-						null,
-						0,
-						false,
-						now
-				)
-		);
+						UUID.randomUUID(), name, description, playerSide, ownerUser,
+						null, 0, false, now));
 
-		importPgnIntoRepertoire(repertoire.getId(), pgnText, ImportMode.MERGE, true, filename);
+		importPgnIntoRepertoireInternal(
+				repertoire.getId(), pgnText, ImportMode.MERGE, true, filename, enrollImmediately);
 		return repertoire;
 	}
 
