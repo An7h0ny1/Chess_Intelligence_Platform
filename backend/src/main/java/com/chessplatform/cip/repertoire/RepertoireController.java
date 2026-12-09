@@ -31,6 +31,7 @@ public class RepertoireController {
 	private final RepertoireImportService importService;
 	private final CurrentUserProvider currentUserProvider;
 	private final Clock clock;
+	private final RepertoireGraphService graphService;
 
 	public RepertoireController(
 			RepertoireRepository repertoireRepository,
@@ -38,13 +39,15 @@ public class RepertoireController {
 			RepertoireEdgeRepository edgeRepository,
 			RepertoireImportService importService,
 			CurrentUserProvider currentUserProvider,
-			Clock clock) {
+			Clock clock,
+			RepertoireGraphService graphService) {
 		this.repertoireRepository = repertoireRepository;
 		this.nodeRepository = nodeRepository;
 		this.edgeRepository = edgeRepository;
 		this.importService = importService;
 		this.currentUserProvider = currentUserProvider;
 		this.clock = clock;
+		this.graphService = graphService;
 	}
 
 	@PostMapping
@@ -123,5 +126,15 @@ public class RepertoireController {
 				edgeRepository.countByFromNodeRepertoireIdAndArchivedFalse(rep.getId()),
 				rep.getCreatedAt()
 		);
+	}
+
+	@GetMapping("/{id}/graph")
+	public RepertoireDtos.RepertoireGraphResponse getGraph(
+			@PathVariable UUID id,
+			@RequestParam(value = "maxDepth", required = false) Integer maxDepth) {
+		if (maxDepth != null && maxDepth < 0) {
+			throw new IllegalArgumentException("maxDepth no puede ser negativo.");
+		}
+		return graphService.getGraph(id, maxDepth);
 	}
 }

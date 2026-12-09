@@ -52,4 +52,59 @@ public final class RepertoireDtos {
 			List<String> warnings
 	) {
 	}
+
+	public record TranspositionPathDto(
+			List<String> movesSan,
+			String formattedLine
+	) {
+	}
+
+	public record TranspositionDto(
+			UUID nodeId,
+			String positionKey,
+			String canonicalFen,
+			List<TranspositionPathDto> arrivals
+	) {
+	}
+
+	public record GraphNodeDto(
+			UUID id,
+			UUID positionId,
+			String positionKey,
+			String canonicalFen,
+			boolean userTurn,
+			boolean root,
+			int depth,
+			String title,
+			String explanation,
+			String learningObjective,
+			boolean transposition,
+			List<TranspositionPathDto> transpositionPaths
+	) {
+	}
+
+	public record GraphEdgeDto(
+			UUID id,
+			UUID fromNodeId,
+			UUID toNodeId,
+			String moveUci,
+			String moveSan,
+			MoveRole moveRole,
+			int priority,
+			List<String> nags,
+			String explanation
+	) {
+	}
+
+	public record RepertoireGraphResponse(
+			UUID repertoireId,
+			String name,
+			PlayerSide playerSide,
+			int contentVersion,
+			UUID rootNodeId,
+			List<GraphNodeDto> nodes,
+			List<GraphEdgeDto> edges,
+			List<TranspositionDto> transpositions
+	) {
+	}
 }
