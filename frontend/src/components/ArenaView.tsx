@@ -53,6 +53,7 @@ export function ArenaView({ focusCardId, onClearFocus, onQueueChanged }: ArenaVi
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [pulling, setPulling] = useState(false);
+  const [addedAlt, setAddedAlt] = useState(false);
 
   const setupCard = (card: QueueCardDto | null) => {
     setCurrentCard(card);
@@ -64,6 +65,7 @@ export function ArenaView({ focusCardId, onClearFocus, onQueueChanged }: ArenaVi
     setAttemptResult(null);
     setArrows([]);
     setErrorMsg(null);
+    setAddedAlt(false);
     setCardStartedAt(Date.now());
   };
 
@@ -201,6 +203,21 @@ export function ArenaView({ focusCardId, onClearFocus, onQueueChanged }: ArenaVi
   const handleNextCard = () => {
     onClearFocus();
     void loadQueue(null);
+  };
+
+  const handleAddAsAlternative = async () => {
+    if (!attemptResult) return;
+    try {
+      await api.addAcceptedMove(attemptResult.exerciseId, {
+        moveUci: attemptResult.submittedMoveUci,
+        acceptanceType: 'ENGINE_EQUAL',
+        explanation: 'Añadida como alternativa sólida desde la Arena.',
+      });
+      setAddedAlt(true);
+      await onQueueChanged();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'No se pudo añadir la alternativa.');
+    }
   };
 
   const handlePullUpcoming = async () => {
@@ -415,22 +432,73 @@ export function ArenaView({ focusCardId, onClearFocus, onQueueChanged }: ArenaVi
 
             {phase === 'RESULT' && attemptResult && (
               <div className="flex flex-col gap-lg">
-                {attemptResult.wasAccepted ? (
+                {attemptResult.feedbackKind === 'OPTIMAL' && (
                   <div className="rounded-md bg-primary-container border border-primary/40 px-lg py-md flex items-center gap-md">
                     <span className="material-symbols-outlined text-headline-lg text-primary shrink-0" aria-hidden="true">
                       check_circle
                     </span>
                     <p className="font-body text-body-md text-on-primary-container">
-                      Jugada aceptada: <strong className="font-mono">{attemptResult.submittedMoveSan}</strong> ({ratingLabel(attemptResult.appliedRating)})
+                      <strong>Óptima:</strong> <span className="font-mono">{attemptResult.submittedMoveSan}</span> es la línea principal ({ratingLabel(attemptResult.appliedRating)}).
                     </p>
                   </div>
-                ) : (
+                )}
+
+                {attemptResult.feedbackKind === 'VALID_ALTERNATIVE' && (
+                  <div className="rounded-md bg-secondary-container/80 border border-secondary/40 px-lg py-md flex items-center gap-md">
+                    <span className="material-symbols-outlined text-headline-lg text-secondary shrink-0" aria-hidden="true">
+                      alt_route
+                    </span>
+                    <p className="font-body text-body-md text-on-secondary-container">
+                      <strong>Alternativa válida:</strong> <span className="font-mono">{attemptResult.submittedMoveSan}</span> ({ratingLabel(attemptResult.appliedRating)}). Existe una línea principal preferida.
+                    </p>
+                  </div>
+                )}
+
+                {attemptResult.feedbackKind === 'OFF_BOOK_PLAYABLE' && (
+                  <div className="rounded-md bg-warning-container/80 border border-warning/40 px-lg py-md flex flex-col gap-sm">
+                    <div className="flex items-center gap-md">
+                      <span className="material-symbols-outlined text-headline-lg text-warning shrink-0" aria-hidden="true">
+                        warning
+                      </span>
+                      <p className="font-body text-body-md text-on-warning-container">
+                        <strong>Jugable fuera de libro:</strong> <span className="font-mono">{attemptResult.submittedMoveSan}</span> es sólida
+                        {attemptResult.centipawnLoss !== null &&
+                          ` (diferencia ${(attemptResult.centipawnLoss / 100).toFixed(2)} peones)`}
+                        , pero se esperaba{' '}
+                        <strong className="font-mono">
+                          {attemptResult.acceptedMoves.map((m) => m.moveSan).join(' / ')}
+                        </strong>.
+                      </p>
+                    </div>
+
+                    {attemptResult.repertoireEditable && !addedAlt && (
+                      <button
+                        type="button"
+                        onClick={handleAddAsAlternative}
+                        className="self-start px-md py-xs rounded-sm bg-surface-elevated border border-warning/50 text-on-warning-container font-label text-label-md hover:border-warning cursor-pointer"
+                      >
+                        + Añadir {attemptResult.submittedMoveSan} como alternativa al repertorio
+                      </button>
+                    )}
+
+                    {addedAlt && (
+                      <span className="font-label text-label-sm text-on-primary-container">
+                        ✓ Guardada como alternativa (ENGINE_EQUAL) para futuros repasos.
+                      </span>
+                    )}
+                  </div>
+                )}
+
+                {attemptResult.feedbackKind === 'TACTICAL_ERROR' && (
                   <div className="rounded-md bg-error-container/80 border border-error/40 px-lg py-md flex items-center gap-md">
                     <span className="material-symbols-outlined text-headline-lg text-error shrink-0" aria-hidden="true">
                       cancel
                     </span>
                     <p className="font-body text-body-md text-on-error-container">
-                      Jugaste <strong className="font-mono">{attemptResult.submittedMoveSan}</strong>. La jugada del repertorio es{' '}
+                      <strong>Error táctico:</strong> jugaste <span className="font-mono">{attemptResult.submittedMoveSan}</span>
+                      {attemptResult.centipawnLoss !== null &&
+                        ` (-${(attemptResult.centipawnLoss / 100).toFixed(2)} peones)`}
+                      . La jugada del repertorio es{' '}
                       <strong className="font-mono">
                         {attemptResult.acceptedMoves.map((m) => m.moveSan).join(' / ')}
                       </strong>.

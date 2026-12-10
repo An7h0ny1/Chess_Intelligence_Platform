@@ -7,6 +7,7 @@ import type {
   GameDetailResponse,
   GameSummaryDto,
   PlayerSide,
+  RepertoireSummary,
   SampleGameDto,
 } from '../types';
 
@@ -81,18 +82,22 @@ export function LabView({ onPracticeCard, onDataChanged }: LabViewProps) {
   const [selectedSampleId, setSelectedSampleId] = useState<string | null>(null);
   const [games, setGames] = useState<GameSummaryDto[]>([]);
   const [selectedGame, setSelectedGame] = useState<GameDetailResponse | null>(null);
+  const [repertoires, setRepertoires] = useState<RepertoireSummary[]>([]);
+  const [selectedRepertoireId, setSelectedRepertoireId] = useState<string>('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const loadInitial = async () => {
       try {
-        const [sampleList, gameList] = await Promise.all([
+        const [sampleList, gameList, repertoireList] = await Promise.all([
           api.getSampleGames(),
           api.listGames(),
+          api.listRepertoires(),
         ]);
         setSamples(sampleList);
         setGames(gameList);
+        setRepertoires(repertoireList);
         if (sampleList.length > 0) {
           setPgn(sampleList[0].pgn);
           setUserSide(sampleList[0].userSide);
@@ -105,6 +110,25 @@ export function LabView({ onPracticeCard, onDataChanged }: LabViewProps) {
     void loadInitial();
   }, []);
 
+  const handleRepertoireChange = (id: string) => {
+    setSelectedRepertoireId(id);
+    if (!id) return;
+    const found = repertoires.find((r) => r.id === id);
+    if (found) {
+      setUserSide(found.playerSide);
+    }
+  };
+
+  const handleSideChange = (newSide: PlayerSide) => {
+    setUserSide(newSide);
+    // Si el repertorio seleccionado no coincide con el nuevo bando, lo limpiamos
+    // para evitar que el backend lo rechace con IllegalArgumentException.
+    const current = repertoires.find((r) => r.id === selectedRepertoireId);
+    if (current && current.playerSide !== newSide) {
+      setSelectedRepertoireId('');
+    }
+  };
+
   const handleImport = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!pgn.trim()) {
@@ -114,7 +138,7 @@ export function LabView({ onPracticeCard, onDataChanged }: LabViewProps) {
     setLoading(true);
     setError(null);
     try {
-      const result = await api.importGame(pgn, userSide);
+      const result = await api.importGame(pgn, userSide, selectedRepertoireId || null);
       setSelectedGame(result);
       const updatedList = await api.listGames();
       setGames(updatedList);
@@ -185,6 +209,11 @@ export function LabView({ onPracticeCard, onDataChanged }: LabViewProps) {
                           setPgn(s.pgn);
                           setUserSide(s.userSide);
                           setSelectedSampleId(s.id);
+                          // Limpia el repertorio si entra en conflicto con el bando del ejemplo
+                          const current = repertoires.find((r) => r.id === selectedRepertoireId);
+                          if (current && current.playerSide !== s.userSide) {
+                            setSelectedRepertoireId('');
+                          }
                           setError(null);
                         }}
                         className={`inline-flex items-center gap-xs px-md py-xs rounded-sm border transition-colors duration-150 ease-out cursor-pointer ${
@@ -234,17 +263,37 @@ export function LabView({ onPracticeCard, onDataChanged }: LabViewProps) {
             </div>
 
             <footer className="pt-lg border-t border-border-subtle flex flex-wrap items-center justify-between gap-md">
-              <div className="flex-1 min-w-[200px]">
+              <div className="flex-1 min-w-[180px]">
+                <label htmlFor="repertoire-select" className="sr-only">
+                  Repertorio a comparar
+                </label>
+                <select
+                  id="repertoire-select"
+                  value={selectedRepertoireId}
+                  onChange={(e) => handleRepertoireChange(e.target.value)}
+                  className="w-full rounded-md bg-surface-input border border-border-subtle text-on-surface-input font-label text-label-md py-sm px-md focus:border-secondary focus:outline-none"
+                >
+                  <option value="">Repertorio: automático (por bando)</option>
+                  {repertoires.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.name} · {r.playerSide === 'WHITE' ? 'Blancas' : 'Negras'}
+                      {r.editable === false ? ' (solo lectura)' : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex-1 min-w-[180px]">
                 <label htmlFor="bando-select" className="sr-only">
                   Tu bando
                 </label>
                 <select
                   id="bando-select"
                   value={userSide}
-                  onChange={(e) => setUserSide(e.target.value as PlayerSide)}
+                  onChange={(e) => handleSideChange(e.target.value as PlayerSide)}
                   className="w-full rounded-md bg-surface-input border border-border-subtle text-on-surface-input font-label text-label-md py-sm px-md focus:border-secondary focus:outline-none"
                 >
-                  <option value="WHITE">Tu bando: Blancas (Londres mini)</option>
+                  <option value="WHITE">Tu bando: Blancas</option>
                   <option value="BLACK">Tu bando: Negras</option>
                 </select>
               </div>

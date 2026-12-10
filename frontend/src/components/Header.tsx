@@ -1,6 +1,6 @@
 import type { SystemCapabilities } from '../types';
 
-export type ActiveTab = 'lab' | 'arena';
+export type ActiveTab = 'lab' | 'repertoires' | 'arena';
 
 interface HeaderProps {
   activeTab: ActiveTab;
@@ -31,7 +31,7 @@ export function Header({
           <div className="flex flex-col">
             <h1 className="font-title text-title-md text-on-surface">Chess Intelligence Platform</h1>
             <p className="font-label text-label-md text-on-surface-muted">
-              Partida real → Desviación Stockfish → Remediación FSRS-5
+              Partida real → Grafo PGN → Desviación Stockfish → FSRS-5
             </p>
           </div>
         </div>
@@ -54,6 +54,20 @@ export function Header({
               }`}
             >
               <span className="font-label text-label-lg">Laboratorio de Partidas</span>
+            </button>
+
+            <button
+              role="tab"
+              type="button"
+              aria-selected={activeTab === 'repertoires'}
+              onClick={() => onTabChange('repertoires')}
+              className={`inline-flex items-center gap-sm px-md py-xs rounded-sm shrink-0 transition-colors duration-150 ease-out cursor-pointer ${
+                activeTab === 'repertoires'
+                  ? 'bg-surface-elevated text-on-surface'
+                  : 'text-on-surface-muted hover:text-on-surface'
+              }`}
+            >
+              <span className="font-label text-label-lg">Repertorios y Grafo</span>
             </button>
 
             <button

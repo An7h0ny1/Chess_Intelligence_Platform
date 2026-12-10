@@ -3,6 +3,7 @@ import { api } from './api';
 import { ArenaView } from './components/ArenaView';
 import { Header, type ActiveTab } from './components/Header';
 import { LabView } from './components/LabView';
+import { RepertoireView } from './components/RepertoireView';
 import type { SystemCapabilities } from './types';
 
 export function App() {
@@ -42,12 +43,18 @@ export function App() {
         capabilities={capabilities}
       />
 
-      {activeTab === 'lab' ? (
+      {activeTab === 'lab' && (
         <LabView
           onPracticeCard={handlePracticeCard}
           onDataChanged={refreshQueueMeta}
         />
-      ) : (
+      )}
+
+      {activeTab === 'repertoires' && (
+        <RepertoireView onDataChanged={refreshQueueMeta} />
+      )}
+
+      {activeTab === 'arena' && (
         <ArenaView
           focusCardId={focusCardId}
           onClearFocus={() => setFocusCardId(null)}
