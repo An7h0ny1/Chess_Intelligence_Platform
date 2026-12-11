@@ -36,6 +36,7 @@ Los siguientes valores proceden de `frontend/package.json`:
 | `@tailwindcss/vite` | `^4.2.2` | MIT |
 | `@types/react` | `^19.2.0` | MIT |
 | `@types/react-dom` | `^19.2.0` | MIT |
+| `@xyflow/react` | `13.0.3` | MIT | 
 
 ### Interpretación de los rangos
 
