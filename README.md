@@ -8,6 +8,10 @@ Entrenador de ajedrez que conecta tu repertorio con tus **partidas reales**: con
 
 https://github.com/user-attachments/assets/07130e3a-91bf-4d9c-92b2-3d04b9bb1fb2
 
+https://github.com/user-attachments/assets/28abf40d-5681-4571-9f13-82c5481aee36
+
+
+
 ## El ciclo cerrado
 
 1. **Construir e importar:** creas repertorios de Blancas o Negras desde archivos PGN con variantes anidadas, comentarios y trampas, o editando jugadas directamente sobre el tablero.
