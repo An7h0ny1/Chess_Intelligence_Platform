@@ -1,0 +1,275 @@
+{
+  "schema_version": 1,
+  "project": "Chess_Intelligence_Platform-main",
+  "evidence_scope": "Static source inspection of Java package declarations, imports, annotations, and file paths.",
+  "limitations": [
+    "Import edges count source-level import declarations, not runtime calls or dependency-injection wiring.",
+    "A missing edge does not prove the absence of a runtime dependency.",
+    "Database, HTTP, and process interactions are not inferred unless represented by analyzed Java imports."
+  ],
+  "counts": {
+    "production_java_files": 88,
+    "test_java_files": 22,
+    "frontend_source_files": 10,
+    "internal_import_declarations": 88,
+    "package_count": 8
+  },
+  "java_files_by_package": {
+    "analysis": 14,
+    "chess": 12,
+    "identity": 4,
+    "repertoire": 25,
+    "root": 1,
+    "shared": 4,
+    "system": 2,
+    "training": 26
+  },
+  "files_by_package": {
+    "analysis": [
+      "backend/src/main/java/com/chessplatform/cip/analysis/DeviationSeverity.java",
+      "backend/src/main/java/com/chessplatform/cip/analysis/GameAnalysisService.java",
+      "backend/src/main/java/com/chessplatform/cip/analysis/GameController.java",
+      "backend/src/main/java/com/chessplatform/cip/analysis/GameDeviationEntity.java",
+      "backend/src/main/java/com/chessplatform/cip/analysis/GameDeviationRepository.java",
+      "backend/src/main/java/com/chessplatform/cip/analysis/GameDtos.java",
+      "backend/src/main/java/com/chessplatform/cip/analysis/GameEntity.java",
+      "backend/src/main/java/com/chessplatform/cip/analysis/GameRepository.java",
+      "backend/src/main/java/com/chessplatform/cip/analysis/ImportGameRequest.java",
+      "backend/src/main/java/com/chessplatform/cip/analysis/engine/EngineCapabilities.java",
+      "backend/src/main/java/com/chessplatform/cip/analysis/engine/EngineEvaluation.java",
+      "backend/src/main/java/com/chessplatform/cip/analysis/engine/EngineService.java",
+      "backend/src/main/java/com/chessplatform/cip/analysis/engine/EngineUnavailableException.java",
+      "backend/src/main/java/com/chessplatform/cip/analysis/engine/UciEngineService.java"
+    ],
+    "chess": [
+      "backend/src/main/java/com/chessplatform/cip/chess/AppliedMoveResult.java",
+      "backend/src/main/java/com/chessplatform/cip/chess/ChessMove.java",
+      "backend/src/main/java/com/chessplatform/cip/chess/ChessService.java",
+      "backend/src/main/java/com/chessplatform/cip/chess/ChessSide.java",
+      "backend/src/main/java/com/chessplatform/cip/chess/InvalidChessDataException.java",
+      "backend/src/main/java/com/chessplatform/cip/chess/ParsedPgnGame.java",
+      "backend/src/main/java/com/chessplatform/cip/chess/ParsedPgnMove.java",
+      "backend/src/main/java/com/chessplatform/cip/chess/PgnMoveNode.java",
+      "backend/src/main/java/com/chessplatform/cip/chess/PgnParseException.java",
+      "backend/src/main/java/com/chessplatform/cip/chess/PgnTree.java",
+      "backend/src/main/java/com/chessplatform/cip/chess/PgnTreeReader.java",
+      "backend/src/main/java/com/chessplatform/cip/chess/RecursivePgnTreeReader.java"
+    ],
+    "identity": [
+      "backend/src/main/java/com/chessplatform/cip/identity/AppUserEntity.java",
+      "backend/src/main/java/com/chessplatform/cip/identity/AppUserRepository.java",
+      "backend/src/main/java/com/chessplatform/cip/identity/CurrentUserProvider.java",
+      "backend/src/main/java/com/chessplatform/cip/identity/DemoCurrentUserProvider.java"
+    ],
+    "repertoire": [
+      "backend/src/main/java/com/chessplatform/cip/repertoire/DemoDataSeeder.java",
+      "backend/src/main/java/com/chessplatform/cip/repertoire/ImportMode.java",
+      "backend/src/main/java/com/chessplatform/cip/repertoire/ImportStatus.java",
+      "backend/src/main/java/com/chessplatform/cip/repertoire/MoveRole.java",
+      "backend/src/main/java/com/chessplatform/cip/repertoire/PlayerSide.java",
+      "backend/src/main/java/com/chessplatform/cip/repertoire/PositionEntity.java",
+      "backend/src/main/java/com/chessplatform/cip/repertoire/PositionRepository.java",
+      "backend/src/main/java/com/chessplatform/cip/repertoire/RepertoireController.java",
+      "backend/src/main/java/com/chessplatform/cip/repertoire/RepertoireDefinition.java",
+      "backend/src/main/java/com/chessplatform/cip/repertoire/RepertoireDtos.java",
+      "backend/src/main/java/com/chessplatform/cip/repertoire/RepertoireEdgeController.java",
+      "backend/src/main/java/com/chessplatform/cip/repertoire/RepertoireEdgeEntity.java",
+      "backend/src/main/java/com/chessplatform/cip/repertoire/RepertoireEdgeRepository.java",
+      "backend/src/main/java/com/chessplatform/cip/repertoire/RepertoireEdgeService.java",
+      "backend/src/main/java/com/chessplatform/cip/repertoire/RepertoireEntity.java",
+      "backend/src/main/java/com/chessplatform/cip/repertoire/RepertoireGraphService.java",
+      "backend/src/main/java/com/chessplatform/cip/repertoire/RepertoireImportAuditService.java",
+      "backend/src/main/java/com/chessplatform/cip/repertoire/RepertoireImportEntity.java",
+      "backend/src/main/java/com/chessplatform/cip/repertoire/RepertoireImportException.java",
+      "backend/src/main/java/com/chessplatform/cip/repertoire/RepertoireImportRepository.java",
+      "backend/src/main/java/com/chessplatform/cip/repertoire/RepertoireImportService.java",
+      "backend/src/main/java/com/chessplatform/cip/repertoire/RepertoireNodeEntity.java",
+      "backend/src/main/java/com/chessplatform/cip/repertoire/RepertoireNodeRepository.java",
+      "backend/src/main/java/com/chessplatform/cip/repertoire/RepertoireRepository.java",
+      "backend/src/main/java/com/chessplatform/cip/repertoire/TranspositionDetector.java"
+    ],
+    "root": [
+      "backend/src/main/java/com/chessplatform/cip/CipBackendApplication.java"
+    ],
+    "shared": [
+      "backend/src/main/java/com/chessplatform/cip/shared/config/AppProperties.java",
+      "backend/src/main/java/com/chessplatform/cip/shared/config/TimeConfig.java",
+      "backend/src/main/java/com/chessplatform/cip/shared/web/GlobalExceptionHandler.java",
+      "backend/src/main/java/com/chessplatform/cip/shared/web/ResourceNotFoundException.java"
+    ],
+    "system": [
+      "backend/src/main/java/com/chessplatform/cip/system/SystemCapabilitiesResponse.java",
+      "backend/src/main/java/com/chessplatform/cip/system/SystemController.java"
+    ],
+    "training": [
+      "backend/src/main/java/com/chessplatform/cip/training/AcceptanceType.java",
+      "backend/src/main/java/com/chessplatform/cip/training/AcceptedMove.java",
+      "backend/src/main/java/com/chessplatform/cip/training/AddAcceptedMoveRequest.java",
+      "backend/src/main/java/com/chessplatform/cip/training/AttemptResponse.java",
+      "backend/src/main/java/com/chessplatform/cip/training/CardOriginType.java",
+      "backend/src/main/java/com/chessplatform/cip/training/ExerciseAcceptedMoveEntity.java",
+      "backend/src/main/java/com/chessplatform/cip/training/ExerciseAcceptedMoveRepository.java",
+      "backend/src/main/java/com/chessplatform/cip/training/ExerciseSourceType.java",
+      "backend/src/main/java/com/chessplatform/cip/training/ExerciseSynchronizer.java",
+      "backend/src/main/java/com/chessplatform/cip/training/ExerciseType.java",
+      "backend/src/main/java/com/chessplatform/cip/training/FeedbackKind.java",
+      "backend/src/main/java/com/chessplatform/cip/training/FsrsRating.java",
+      "backend/src/main/java/com/chessplatform/cip/training/FsrsSchedulerService.java",
+      "backend/src/main/java/com/chessplatform/cip/training/FsrsSnapshot.java",
+      "backend/src/main/java/com/chessplatform/cip/training/FsrsState.java",
+      "backend/src/main/java/com/chessplatform/cip/training/LearningCardEntity.java",
+      "backend/src/main/java/com/chessplatform/cip/training/LearningCardRepository.java",
+      "backend/src/main/java/com/chessplatform/cip/training/ReviewEntity.java",
+      "backend/src/main/java/com/chessplatform/cip/training/ReviewRepository.java",
+      "backend/src/main/java/com/chessplatform/cip/training/SubmitAttemptRequest.java",
+      "backend/src/main/java/com/chessplatform/cip/training/TrainingController.java",
+      "backend/src/main/java/com/chessplatform/cip/training/TrainingExerciseEntity.java",
+      "backend/src/main/java/com/chessplatform/cip/training/TrainingExerciseRepository.java",
+      "backend/src/main/java/com/chessplatform/cip/training/TrainingQueueResponse.java",
+      "backend/src/main/java/com/chessplatform/cip/training/TrainingService.java",
+      "backend/src/main/java/com/chessplatform/cip/training/TrainingSetupService.java"
+    ]
+  },
+  "internal_imports": [
+    {
+      "source": "analysis",
+      "target": "chess",
+      "declarations": 3
+    },
+    {
+      "source": "analysis",
+      "target": "identity",
+      "declarations": 3
+    },
+    {
+      "source": "analysis",
+      "target": "repertoire",
+      "declarations": 11
+    },
+    {
+      "source": "analysis",
+      "target": "shared",
+      "declarations": 2
+    },
+    {
+      "source": "analysis",
+      "target": "training",
+      "declarations": 6
+    },
+    {
+      "source": "repertoire",
+      "target": "chess",
+      "declarations": 9
+    },
+    {
+      "source": "repertoire",
+      "target": "identity",
+      "declarations": 9
+    },
+    {
+      "source": "repertoire",
+      "target": "shared",
+      "declarations": 4
+    },
+    {
+      "source": "repertoire",
+      "target": "training",
+      "declarations": 3
+    },
+    {
+      "source": "shared",
+      "target": "analysis",
+      "declarations": 1
+    },
+    {
+      "source": "shared",
+      "target": "chess",
+      "declarations": 2
+    },
+    {
+      "source": "shared",
+      "target": "repertoire",
+      "declarations": 1
+    },
+    {
+      "source": "system",
+      "target": "analysis",
+      "declarations": 2
+    },
+    {
+      "source": "training",
+      "target": "analysis",
+      "declarations": 3
+    },
+    {
+      "source": "training",
+      "target": "chess",
+      "declarations": 3
+    },
+    {
+      "source": "training",
+      "target": "identity",
+      "declarations": 5
+    },
+    {
+      "source": "training",
+      "target": "repertoire",
+      "declarations": 16
+    },
+    {
+      "source": "training",
+      "target": "shared",
+      "declarations": 5
+    }
+  ],
+  "rest_controllers": [
+    "GameController",
+    "RepertoireController",
+    "RepertoireEdgeController",
+    "SystemController",
+    "TrainingController"
+  ],
+  "controller_advice": [
+    "GlobalExceptionHandler"
+  ],
+  "configuration_classes": [
+    "CipBackendApplication",
+    "TimeConfig"
+  ],
+  "test_files": [
+    "backend/src/test/java/com/chessplatform/cip/ArchitectureBoundaryTest.java",
+    "backend/src/test/java/com/chessplatform/cip/CipBackendApplicationTests.java",
+    "backend/src/test/java/com/chessplatform/cip/MigrationV2IntegrationTest.java",
+    "backend/src/test/java/com/chessplatform/cip/TestCipBackendApplication.java",
+    "backend/src/test/java/com/chessplatform/cip/TestcontainersConfiguration.java",
+    "backend/src/test/java/com/chessplatform/cip/analysis/AnalysisIntegrationTest.java",
+    "backend/src/test/java/com/chessplatform/cip/analysis/GameAnalysisUnitTest.java",
+    "backend/src/test/java/com/chessplatform/cip/analysis/StockfishFeedbackSmokeTest.java",
+    "backend/src/test/java/com/chessplatform/cip/analysis/StockfishSmokeTest.java",
+    "backend/src/test/java/com/chessplatform/cip/analysis/engine/UciEngineServiceTest.java",
+    "backend/src/test/java/com/chessplatform/cip/chess/ChessServiceTest.java",
+    "backend/src/test/java/com/chessplatform/cip/chess/ChesslibNestedPgnSpikeTest.java",
+    "backend/src/test/java/com/chessplatform/cip/chess/ChesslibPerftTest.java",
+    "backend/src/test/java/com/chessplatform/cip/chess/PgnTreeReaderTest.java",
+    "backend/src/test/java/com/chessplatform/cip/repertoire/RepertoireEdgeAndSyncIntegrationTest.java",
+    "backend/src/test/java/com/chessplatform/cip/repertoire/RepertoireGraphIntegrationTest.java",
+    "backend/src/test/java/com/chessplatform/cip/repertoire/RepertoireImportPgnIntegrationTest.java",
+    "backend/src/test/java/com/chessplatform/cip/repertoire/RepertoireSeederIntegrationTest.java",
+    "backend/src/test/java/com/chessplatform/cip/system/SystemControllerTest.java",
+    "backend/src/test/java/com/chessplatform/cip/training/FsrsSchedulerServiceTest.java",
+    "backend/src/test/java/com/chessplatform/cip/training/TrainingFeedbackAndBlackIntegrationTest.java",
+    "backend/src/test/java/com/chessplatform/cip/training/TrainingIntegrationTest.java"
+  ],
+  "frontend_source_files_list": [
+    "frontend/src/App.tsx",
+    "frontend/src/api.ts",
+    "frontend/src/components/ArenaView.tsx",
+    "frontend/src/components/Header.tsx",
+    "frontend/src/components/LabView.tsx",
+    "frontend/src/components/RepertoireView.tsx",
+    "frontend/src/main.tsx",
+    "frontend/src/styles.css",
+    "frontend/src/types.ts",
+    "frontend/src/vite-env.d.ts"
+  ]
+}

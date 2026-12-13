@@ -1,0 +1,30 @@
+flowchart LR
+  subgraph CIP["CIP · Java packages"]
+    analysis["analysis · 14 Java"]
+    chess["chess · 12 Java"]
+    identity["identity · 4 Java"]
+    repertoire["repertoire · 25 Java"]
+    root["root · 1 Java"]
+    shared["shared · 4 Java"]
+    system["system · 2 Java"]
+    training["training · 26 Java"]
+  end
+  analysis -->|3 import declarations| chess
+  analysis -->|3 import declarations| identity
+  analysis -->|11 import declarations| repertoire
+  analysis -->|2 import declarations| shared
+  analysis -->|6 import declarations| training
+  repertoire -->|9 import declarations| chess
+  repertoire -->|9 import declarations| identity
+  repertoire -->|4 import declarations| shared
+  repertoire -->|3 import declarations| training
+  shared -->|1 import declarations| analysis
+  shared -->|2 import declarations| chess
+  shared -->|1 import declarations| repertoire
+  system -->|2 import declarations| analysis
+  training -->|3 import declarations| analysis
+  training -->|3 import declarations| chess
+  training -->|5 import declarations| identity
+  training -->|16 import declarations| repertoire
+  training -->|5 import declarations| shared
+  note["Static imports only · not runtime call graph"]
