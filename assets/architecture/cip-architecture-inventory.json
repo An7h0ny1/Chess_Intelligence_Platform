@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "project": "Chess_Intelligence_Platform-main",
+  "project": "cip",
   "evidence_scope": "Static source inspection of Java package declarations, imports, annotations, and file paths.",
   "limitations": [
     "Import edges count source-level import declarations, not runtime calls or dependency-injection wiring.",
