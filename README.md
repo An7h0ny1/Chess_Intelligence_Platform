@@ -8,7 +8,9 @@ Entrenador de ajedrez que conecta tu repertorio con tus **partidas reales**: con
 
 https://github.com/user-attachments/assets/07130e3a-91bf-4d9c-92b2-3d04b9bb1fb2
 
-https://github.com/user-attachments/assets/28abf40d-5681-4571-9f13-82c5481aee36
+https://github.com/user-attachments/assets/c0a49e2a-def1-4dd6-b1a8-6d3417e9de21
+
+
 
 
 
